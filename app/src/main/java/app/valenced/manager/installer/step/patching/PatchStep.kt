@@ -1,5 +1,6 @@
 package app.valenced.manager.installer.step.patching
 
+import android.os.Build
 import app.reseam.sdk.LogLevel
 import app.reseam.sdk.OptionValue
 import app.reseam.sdk.PatchOutput
@@ -23,6 +24,7 @@ import app.valenced.manager.installer.step.download.DownloadModStep
 import app.valenced.manager.installer.step.download.DownloadResourcesStep
 import app.valenced.manager.installer.util.Logger
 import app.valenced.manager.installer.util.Signer
+import app.valenced.manager.installer.util.toReseamAbi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
@@ -55,6 +57,7 @@ class PatchStep(
 
         val request = PatchRequest(
             apkPath = baseApk.absolutePath,
+            deviceAbis = Build.SUPPORTED_ABIS.mapNotNull(::toReseamAbi),
             splitPaths = listOf(libsApk, langApk, resApk).map { it.absolutePath },
             bundlePaths = listOf(bundle.file.absolutePath),
             trust = Trust(keys = listOf(bundle.signer)),
@@ -87,6 +90,7 @@ class PatchStep(
 
     private fun Logger.log(event: RunEvent) = when (event) {
         is RunEvent.Info -> i(event.message)
+        is RunEvent.PhaseStarted -> d("Phase ${event.phase} started")
         is RunEvent.PatchStarted -> d("Applying ${event.patch}")
         is RunEvent.PatchLog -> when (event.field0.level) {
             LogLevel.DEBUG -> d(event.field0.message)
