@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import app.valenced.manager.BuildConfig
 import app.valenced.manager.domain.manager.PathManager
 import app.valenced.manager.domain.manager.PreferenceManager
+import app.valenced.manager.installer.step.download.DownloadAssetPacksStep
 import app.valenced.manager.installer.step.download.DownloadBaseStep
 import app.valenced.manager.installer.step.download.DownloadLangStep
 import app.valenced.manager.installer.step.download.DownloadLibsStep
@@ -92,6 +93,7 @@ class StepRunner(
         add(DownloadLibsStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadLangStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadResourcesStep(discordDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadAssetPacksStep(discordDir, discordVersion.toVersionCode()))
         add(DownloadModStep(patchedDir))
 
         // Patching
