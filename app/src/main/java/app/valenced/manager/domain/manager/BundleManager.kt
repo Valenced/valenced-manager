@@ -1,10 +1,12 @@
 package app.valenced.manager.domain.manager
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.reseam.sdk.Abi
 import app.reseam.sdk.Compatibility
 import app.reseam.sdk.InspectRequest
 import app.reseam.sdk.Problem
@@ -12,6 +14,7 @@ import app.reseam.sdk.Trust
 import app.reseam.sdk.inspect
 import app.valenced.manager.BuildConfig
 import app.valenced.manager.domain.repository.RestRepository
+import app.valenced.manager.installer.util.toReseamAbi
 import app.valenced.manager.network.dto.Release
 import app.valenced.manager.network.utils.dataOrNull
 import app.valenced.manager.utils.DiscordVersion
@@ -113,6 +116,7 @@ class BundleManager(
         val name = release?.let { "Valenced $it" } ?: file.name
         val inspection = inspect(
             InspectRequest(
+                deviceAbis = Build.SUPPORTED_ABIS.mapNotNull(::toReseamAbi),
                 splitPaths = emptyList(),
                 bundlePaths = listOf(file.absolutePath),
                 trust = Trust(keys = listOfNotNull(BuildConfig.BUNDLE_PUBLIC_KEY.takeIf { release != null })),

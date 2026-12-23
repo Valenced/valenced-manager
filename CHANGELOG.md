@@ -1,3 +1,17 @@
+# [1.2.0](https://github.com/Valenced/valenced-manager/compare/v1.1.2...v1.2.0) (2026-12-18)
+
+
+### Features
+
+* update Reseam SDK to 1.6.0 ([978395f](https://github.com/Valenced/valenced-manager/commit/978395f762c256cbe52989dfb9c262064311b7c6))
+
+## [1.1.2](https://github.com/Valenced/valenced-manager/compare/v1.1.1...v1.1.2) (2026-11-03)
+
+
+### Bug Fixes
+
+* handle Shizuku install warnings and permission wait ([1dcd161](https://github.com/Valenced/valenced-manager/commit/1dcd161ccd0c0b76864b00704bfd6190db166869))
+
 ## [1.1.1](https://github.com/Valenced/valenced-manager/compare/v1.1.0...v1.1.1) (2026-10-27)
 
 
