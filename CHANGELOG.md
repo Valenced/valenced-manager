@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/Valenced/valenced-manager/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* update Reseam SDK to 1.7.0 ([97cdb16](https://github.com/Valenced/valenced-manager/commit/97cdb165d34301ca5cb985072dd9ef548bd4606f))
+
 # [1.2.0](https://github.com/Valenced/valenced-manager/compare/v1.1.2...v1.2.0) (2026-12-18)
 
 
