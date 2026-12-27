@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.os.Build
 import app.valenced.manager.installer.Installer
+import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 internal class SessionInstaller(private val context: Context) : Installer {
@@ -47,7 +48,42 @@ internal class SessionInstaller(private val context: Context) : Installer {
             PendingIntent.getService(context, 0, callbackIntent, 0)
         }
 
-        session.commit(contentIntent.intentSender)
-        session.close()
+        val result = CompletableDeferred<InstallResult>()
+        InstallResultReceiver.set(result)
+        try {
+            session.commit(contentIntent.intentSender)
+            session.close()
+
+            when (val outcome = result.await()) {
+                is InstallResult.Success -> return
+                is InstallResult.Failure -> throw RuntimeException(outcome.message)
+            }
+        } finally {
+            InstallResultReceiver.clear(result)
+        }
+    }
+}
+
+internal sealed interface InstallResult {
+    data object Success : InstallResult
+    data class Failure(val message: String) : InstallResult
+}
+
+internal object InstallResultReceiver {
+    private var pending: CompletableDeferred<InstallResult>? = null
+
+    @Synchronized
+    fun set(result: CompletableDeferred<InstallResult>) {
+        pending = result
+    }
+
+    @Synchronized
+    fun clear(result: CompletableDeferred<InstallResult>) {
+        if (pending === result) pending = null
+    }
+
+    fun complete(result: InstallResult) {
+        val current = synchronized(this) { pending }
+        current?.complete(result)
     }
 }

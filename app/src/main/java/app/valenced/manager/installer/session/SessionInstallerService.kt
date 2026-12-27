@@ -31,9 +31,19 @@ class InstallService : Service() {
                 startActivity(confirmationIntent)
             }
 
-            PackageInstaller.STATUS_SUCCESS -> if (isInstall) showToast(R.string.installer_success)
+            PackageInstaller.STATUS_SUCCESS -> {
+                if (isInstall) {
+                    showToast(R.string.installer_success)
+                    InstallResultReceiver.complete(InstallResult.Success)
+                }
+            }
 
-            PackageInstaller.STATUS_FAILURE_ABORTED -> if (isInstall) showToast(R.string.installer_aborted)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                if (isInstall) {
+                    showToast(R.string.installer_aborted)
+                    InstallResultReceiver.complete(InstallResult.Failure("Installation was aborted"))
+                }
+            }
 
             else -> {
                 if (isInstall) {
@@ -47,6 +57,10 @@ class InstallService : Service() {
                             putExtra("valenced.extras.EXTRA_MESSAGE", intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
                         }
                     )
+
+                    val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                        ?: "Install failed with status $statusCode"
+                    InstallResultReceiver.complete(InstallResult.Failure(msg))
                 }
             }
         }
