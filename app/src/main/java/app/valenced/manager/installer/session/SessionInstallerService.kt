@@ -1,9 +1,11 @@
 package app.valenced.manager.installer.session
 
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.IBinder
+import androidx.annotation.StringRes
 import app.valenced.manager.R
 import app.valenced.manager.ui.activity.MainActivity
 import app.valenced.manager.utils.showToast
@@ -29,15 +31,24 @@ class InstallService : Service() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
                 startActivity(confirmationIntent)
+                if (isInstall) showPendingNotification(R.string.notification_install_prompt)
             }
 
-            PackageInstaller.STATUS_SUCCESS -> if (isInstall) showToast(R.string.installer_success)
+            PackageInstaller.STATUS_SUCCESS -> if (isInstall) {
+                showToast(R.string.installer_success)
+                InstallSession.packageInstallPending = false
+                (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(InstallNotifications.ID_PENDING)
+            }
 
-            PackageInstaller.STATUS_FAILURE_ABORTED -> if (isInstall) showToast(R.string.installer_aborted)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> if (isInstall) {
+                showToast(R.string.installer_aborted)
+                showPendingNotification(R.string.notification_install_aborted)
+            }
 
             else -> {
                 if (isInstall) {
                     messages[statusCode]?.let(::showToast)
+                    showPendingNotification(messages[statusCode] ?: R.string.notification_install_failed)
 
                     // Send error messages back to the activity for debugging (to be received by InstallerScreen)
                     startActivity(
@@ -53,6 +64,13 @@ class InstallService : Service() {
 
         stopSelf()
         return START_NOT_STICKY
+    }
+
+    /** Keeps the install notification alive while Android's package installer is busy, so the Install action can bring the dialog back */
+    private fun showPendingNotification(@StringRes text: Int) {
+        if (!InstallSession.packageInstallPending) return
+        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+            .notify(InstallNotifications.ID_PENDING, InstallNotifications.buildPending(this, getString(text)))
     }
 
     override fun onBind(intent: Intent): IBinder? = null

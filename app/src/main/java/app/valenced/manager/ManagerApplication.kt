@@ -16,6 +16,7 @@ import app.valenced.manager.di.viewModelModule
 import app.valenced.manager.domain.manager.PreferenceManager
 import app.valenced.manager.domain.manager.UpdateCheckerDuration
 import app.valenced.manager.updatechecker.worker.UpdateWorker
+import app.valenced.manager.utils.Channels
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -55,12 +56,16 @@ class ManagerApplication : Application() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val updates = NotificationChannel(
-            "${BuildConfig.APPLICATION_ID}.notifications.UPDATE",
+            Channels.UPDATE,
             "Discord updates",
             NotificationManager.IMPORTANCE_DEFAULT
         )
 
-        nm.createNotificationChannel(updates)
+        val installation = NotificationChannel(
+            Channels.INSTALL, getString(R.string.notification_install_channel), NotificationManager.IMPORTANCE_LOW
+        )
+
+        nm.createNotificationChannels(listOf(updates, installation))
     }
 
 }

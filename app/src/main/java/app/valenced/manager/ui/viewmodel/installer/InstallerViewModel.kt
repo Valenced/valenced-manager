@@ -15,17 +15,12 @@ import app.valenced.manager.domain.manager.InstallManager
 import app.valenced.manager.domain.manager.PathManager
 import app.valenced.manager.installer.step.Step
 import app.valenced.manager.installer.step.StepGroup
-import app.valenced.manager.installer.step.StepRunner
+import app.valenced.manager.installer.session.InstallSession
 import app.valenced.manager.utils.DiscordVersion
 import app.valenced.manager.utils.showToast
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.concurrent.atomic.AtomicBoolean
 
 class InstallerViewModel(
     private val context: Context,
@@ -34,7 +29,7 @@ class InstallerViewModel(
     discordVersion: DiscordVersion
 ) : ScreenModel {
 
-    val runner = StepRunner(discordVersion)
+    val runner = InstallSession.start(context, discordVersion)
 
     val groupedSteps: ImmutableMap<StepGroup, List<Step>> = StepGroup.entries
         .associateWith { group ->
@@ -48,18 +43,6 @@ class InstallerViewModel(
 
     private val logsString by lazy {
         runner.logger.logs.joinToString("\n") { it.toString() }
-    }
-
-    private val installationRunning = AtomicBoolean(false)
-
-    private val job = screenModelScope.launch(Dispatchers.Main) {
-        if (installationRunning.getAndSet(true)) {
-            return@launch
-        }
-
-        withContext(Dispatchers.IO) {
-            runner.runAll()
-        }
     }
 
     var backDialogOpened by mutableStateOf(false)
@@ -104,9 +87,7 @@ class InstallerViewModel(
     }
 
     fun cancelInstall() {
-        runCatching {
-            job.cancel("User exited the installer")
-        }
+        InstallSession.cancel(context)
     }
 
     private fun saveToAppStorage(): File {

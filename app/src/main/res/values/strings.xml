@@ -37,6 +37,30 @@
     <string name="step_patch">Patching Discord</string>
     <string name="step_installing">Installing APKs</string>
 
+    <string name="notification_install_channel">Installation progress</string>
+    <string name="notification_install_title">Valenced installation</string>
+    <string name="notification_install_preparing">Preparing installation</string>
+    <string name="notification_install_progress_percent">%1$s — %2$d%%</string>
+    <string name="notification_install_patching">Patching Discord — this can take a few minutes</string>
+    <string name="notification_install_patching_phase">Patching Discord — %1$s</string>
+    <string name="notification_install_applying_patch">Applying %1$s</string>
+
+    <string name="notification_install_action">Install</string>
+    <string name="notification_install_finishing">Finishing installation…</string>
+    <string name="notification_install_prompt">Confirm the installation to finish</string>
+    <string name="notification_install_installing">Starting installation…</string>
+    <string name="notification_install_aborted">Installation cancelled — tap Install to try again</string>
+    <string name="notification_install_failed">Installation didn’t finish — tap Install to try again</string>
+
+    <string name="phase_open_apk">Opening APK</string>
+    <string name="phase_load_bundles">Loading patch bundle</string>
+    <string name="phase_validate_patches">Validating patches</string>
+    <string name="phase_apply_patches">Applying patches</string>
+    <string name="phase_write_artifacts">Writing patched files</string>
+    <string name="phase_load_signing_key">Loading signing key</string>
+    <string name="phase_rewrite_output">Rebuilding APKs</string>
+    <string name="phase_sign_artifacts">Signing APKs</string>
+
     <string name="installer_success">Installed successfully</string>
     <string name="installer_aborted">Install canceled</string>
 

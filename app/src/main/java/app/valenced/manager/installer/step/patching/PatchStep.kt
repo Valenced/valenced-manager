@@ -1,9 +1,11 @@
 package app.valenced.manager.installer.step.patching
 
+import android.content.Context
 import android.os.Build
 import app.reseam.sdk.LogLevel
 import app.reseam.sdk.OptionValue
 import app.reseam.sdk.PatchOutput
+import app.reseam.sdk.PatchPhase
 import app.reseam.sdk.PatchRequest
 import app.reseam.sdk.PatchSelection
 import app.reseam.sdk.PatchStatus
@@ -41,6 +43,7 @@ class PatchStep(
 
     private val preferences: PreferenceManager by inject()
     private val bundleManager: BundleManager by inject()
+    private val context: Context by inject()
 
     override val group = StepGroup.PATCHING
     override val nameRes = R.string.step_patch
@@ -69,6 +72,7 @@ class PatchStep(
         val outcome = withContext(Dispatchers.IO) {
             patch(request) { event -> runner.logger.log(event) }
         }
+        progress = 1f
         val metrics = outcome.metrics
         runner.logger.i(
             "Patched in ${metrics.totalDurationMs} ms" +
@@ -90,8 +94,14 @@ class PatchStep(
 
     private fun Logger.log(event: RunEvent) = when (event) {
         is RunEvent.Info -> i(event.message)
-        is RunEvent.PhaseStarted -> d("Phase ${event.phase} started")
-        is RunEvent.PatchStarted -> d("Applying ${event.patch}")
+        is RunEvent.PhaseStarted -> {
+            d("Phase ${event.phase} started")
+            reportPhase(event.phase)
+        }
+        is RunEvent.PatchStarted -> {
+            d("Applying ${event.patch}")
+            detail = context.getString(R.string.notification_install_applying_patch, event.patch.id)
+        }
         is RunEvent.PatchLog -> when (event.field0.level) {
             LogLevel.DEBUG -> d(event.field0.message)
             LogLevel.INFO -> i(event.field0.message)
@@ -103,6 +113,23 @@ class PatchStep(
             else -> d("${event.patch}: $status")
         }
         is RunEvent.PatchesReverted -> i("Reapplying ${event.patches.joinToString()}")
+    }
+
+    // The phase list is fixed, so the ordinal maps cleanly onto a determinate progress bar
+    private fun reportPhase(phase: PatchPhase) {
+        progress = phase.ordinal / PatchPhase.entries.size.toFloat()
+        detail = context.getString(phase.labelRes())
+    }
+
+    private fun PatchPhase.labelRes() = when (this) {
+        PatchPhase.OPEN_APK -> R.string.phase_open_apk
+        PatchPhase.LOAD_BUNDLES -> R.string.phase_load_bundles
+        PatchPhase.VALIDATE_PATCHES -> R.string.phase_validate_patches
+        PatchPhase.APPLY_PATCHES -> R.string.phase_apply_patches
+        PatchPhase.WRITE_UNSIGNED_ARTIFACTS -> R.string.phase_write_artifacts
+        PatchPhase.LOAD_SIGNING_KEY -> R.string.phase_load_signing_key
+        PatchPhase.REWRITE_OUTPUT -> R.string.phase_rewrite_output
+        PatchPhase.SIGN_ARTIFACTS -> R.string.phase_sign_artifacts
     }
 
     private companion object {

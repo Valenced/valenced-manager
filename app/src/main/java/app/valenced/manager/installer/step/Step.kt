@@ -32,11 +32,28 @@ abstract class Step: KoinComponent {
     var status by mutableStateOf(StepStatus.QUEUED)
         protected set
 
-    /**
-     * How much progress this step has made, use null if unknown
-     */
-    var progress by mutableStateOf<Float?>(null)
-        protected set
+    /** Invoked when [progress] or [detail] changes; StepRunner forwards it to the install notification */
+    var onUpdate: (() -> Unit)? = null
+
+    private val progressState = mutableStateOf<Float?>(null)
+
+    /** How much progress this step has made, null if unknown */
+    var progress: Float?
+        get() = progressState.value
+        protected set(value) {
+            progressState.value = value
+            onUpdate?.invoke()
+        }
+
+    private val detailState = mutableStateOf<String?>(null)
+
+    /** What the step is doing right now, e.g. the patcher's phase; surfaced in the install notification */
+    var detail: String?
+        get() = detailState.value
+        protected set(value) {
+            detailState.value = value
+            onUpdate?.invoke()
+        }
 
     /**
      * How long this step took to run, in milliseconds

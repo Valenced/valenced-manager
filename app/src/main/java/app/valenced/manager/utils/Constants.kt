@@ -25,6 +25,7 @@ object Intents {
 
 object Channels {
     const val UPDATE = "${BuildConfig.APPLICATION_ID}.notifications.UPDATE"
+    const val INSTALL = "${BuildConfig.APPLICATION_ID}.notifications.INSTALL"
 }
 
 data class TeamMember(

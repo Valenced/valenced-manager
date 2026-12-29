@@ -5,6 +5,7 @@ import app.valenced.manager.R
 import app.valenced.manager.domain.manager.InstallMethod
 import app.valenced.manager.domain.manager.PreferenceManager
 import app.valenced.manager.installer.Installer
+import app.valenced.manager.installer.session.InstallSession
 import app.valenced.manager.installer.session.SessionInstaller
 import app.valenced.manager.installer.shizuku.ShizukuInstaller
 import app.valenced.manager.installer.shizuku.ShizukuPermissions
@@ -57,7 +58,11 @@ class InstallStep(
             InstallMethod.SHIZUKU -> ShizukuInstaller(context)
         }
 
-        installer.installApks(silent = !isMiui, *files)
+        // The session path returns once committed, so the notification has to outlive this step
+        if (installer is SessionInstaller) InstallSession.packageInstallPending = true
+        runCatching { installer.installApks(silent = !isMiui, *files) }
+            .onFailure { if (installer is SessionInstaller) InstallSession.packageInstallPending = false }
+            .getOrThrow()
     }
 
 }

@@ -33,7 +33,7 @@ import org.koin.core.component.inject
  */
 @Stable
 class StepRunner(
-    private val discordVersion: DiscordVersion
+    val discordVersion: DiscordVersion
 ): KoinComponent {
 
     private val preferenceManager: PreferenceManager by inject()
@@ -62,12 +62,18 @@ class StepRunner(
 
     private val discordDir = paths.discordDownloads(discordVersion.toVersionCode())
 
-    private val patchedDir = paths.patchedDir.also { it.deleteRecursively() }
+    private val patchedDir = paths.patchedDir
 
-    private val signedDir = paths.signedDir.also { it.deleteRecursively() }
+    private val signedDir = paths.signedDir
 
     var currentStep by mutableStateOf<Step?>(null)
         private set
+
+    var currentStepStartedAtMillis: Long = 0
+        private set
+
+    /** Step/progress changes: true when the step itself changed (re-attach the notification), false for a throttled progress tick */
+    var onChanged: ((Boolean) -> Unit)? = null
 
     /**
      * Whether or not the patching/installation process has completed.
@@ -101,6 +107,8 @@ class StepRunner(
         add(InstallStep(signedDir))
     }.toImmutableList()
 
+    init { steps.forEach { it.onUpdate = { onChanged?.invoke(false) } } }
+
     /**
      * Get a step that has already been successfully executed.
      * This is used to retrieve previously executed dependency steps from a later step.
@@ -122,15 +130,23 @@ class StepRunner(
      * Run all the [steps] in order
      */
     suspend fun runAll(): Throwable? {
+        // Cleared here, not in the constructor: that ran on the main thread and delayed the install notification
+        patchedDir.deleteRecursively()
+        signedDir.deleteRecursively()
+
         for ((index, step) in steps.withIndex()) {
             if (completed) return null // Failsafe in case runner is incorrectly marked as not completed too early
 
             currentStep = step
+            currentStepStartedAtMillis = System.currentTimeMillis()
+            onChanged?.invoke(true)
             val error = step.runCatching(this)
+            onChanged?.invoke(true)
             if (error != null) {
                 logger.e("Failed on ${step::class.simpleName}", error)
 
                 completed = true
+                onChanged?.invoke(true)
                 return error
             }
 
@@ -144,6 +160,7 @@ class StepRunner(
         }
 
         completed = true
+        onChanged?.invoke(true)
         return null
     }
 
