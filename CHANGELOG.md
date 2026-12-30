@@ -1,3 +1,10 @@
+# [1.4.0-dev.1](https://github.com/Valenced/valenced-manager/compare/v1.3.0...v1.4.0-dev.1) (2026-12-30)
+
+
+### Features
+
+* run installs in a foreground service with progress notifications ([47aac24](https://github.com/Valenced/valenced-manager/commit/47aac240a8ad6439da552829b695079ac3a35a4d))
+
 # [1.3.0](https://github.com/Valenced/valenced-manager/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
