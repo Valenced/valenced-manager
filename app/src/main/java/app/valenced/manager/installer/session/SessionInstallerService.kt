@@ -22,6 +22,7 @@ class InstallService : Service() {
 
     override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
         val isInstall = intent.action == "valenced.actions.ACTION_INSTALL"
+        val sessionId = intent.getIntExtra(EXTRA_SESSION_ID, -1)
         when (val statusCode = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION") // No.
@@ -31,9 +32,21 @@ class InstallService : Service() {
                 startActivity(confirmationIntent)
             }
 
-            PackageInstaller.STATUS_SUCCESS -> if (isInstall) showToast(R.string.installer_success)
+            PackageInstaller.STATUS_SUCCESS -> {
+                if (isInstall) {
+                    showToast(R.string.installer_success)
+                    if (sessionId != -1) InstallResultReceiver.complete(sessionId, InstallResult.Success)
+                }
+            }
 
-            PackageInstaller.STATUS_FAILURE_ABORTED -> if (isInstall) showToast(R.string.installer_aborted)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                if (isInstall) {
+                    showToast(R.string.installer_aborted)
+                    if (sessionId != -1) {
+                        InstallResultReceiver.complete(sessionId, InstallResult.Failure("Installation was aborted"))
+                    }
+                }
+            }
 
             else -> {
                 if (isInstall) {
@@ -47,6 +60,10 @@ class InstallService : Service() {
                             putExtra("valenced.extras.EXTRA_MESSAGE", intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
                         }
                     )
+
+                    val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                        ?: "Install failed with status $statusCode"
+                    if (sessionId != -1) InstallResultReceiver.complete(sessionId, InstallResult.Failure(msg))
                 }
             }
         }
@@ -56,5 +73,9 @@ class InstallService : Service() {
     }
 
     override fun onBind(intent: Intent): IBinder? = null
+
+    companion object {
+        const val EXTRA_SESSION_ID = "valenced.extras.EXTRA_SESSION_ID"
+    }
 
 }

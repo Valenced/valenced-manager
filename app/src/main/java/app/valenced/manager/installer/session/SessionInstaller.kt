@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller.SessionParams
 import android.content.pm.PackageManager
 import android.os.Build
 import app.valenced.manager.installer.Installer
+import kotlinx.coroutines.CompletableDeferred
 import java.io.File
 
 internal class SessionInstaller(private val context: Context) : Installer {
@@ -38,16 +39,52 @@ internal class SessionInstaller(private val context: Context) : Installer {
 
         val callbackIntent = Intent(context, InstallService::class.java).apply {
             action = "valenced.actions.ACTION_INSTALL"
+            putExtra(InstallService.EXTRA_SESSION_ID, sessionId)
         }
 
         @SuppressLint("UnspecifiedImmutableFlag")
         val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
+            PendingIntent.getService(context, sessionId, callbackIntent, PendingIntent.FLAG_MUTABLE)
         } else {
-            PendingIntent.getService(context, 0, callbackIntent, 0)
+            PendingIntent.getService(context, sessionId, callbackIntent, 0)
         }
 
-        session.commit(contentIntent.intentSender)
-        session.close()
+        val result = CompletableDeferred<InstallResult>()
+        InstallResultReceiver.set(sessionId, result)
+        try {
+            session.commit(contentIntent.intentSender)
+            session.close()
+
+            when (val outcome = result.await()) {
+                is InstallResult.Success -> return
+                is InstallResult.Failure -> throw RuntimeException(outcome.message)
+            }
+        } finally {
+            InstallResultReceiver.clear(sessionId, result)
+        }
+    }
+}
+
+internal sealed interface InstallResult {
+    data object Success : InstallResult
+    data class Failure(val message: String) : InstallResult
+}
+
+internal object InstallResultReceiver {
+    private val pending = mutableMapOf<Int, CompletableDeferred<InstallResult>>()
+
+    @Synchronized
+    fun set(sessionId: Int, result: CompletableDeferred<InstallResult>) {
+        pending[sessionId] = result
+    }
+
+    @Synchronized
+    fun clear(sessionId: Int, result: CompletableDeferred<InstallResult>) {
+        if (pending[sessionId] === result) pending.remove(sessionId)
+    }
+
+    fun complete(sessionId: Int, result: InstallResult) {
+        val current = synchronized(this) { pending[sessionId] }
+        current?.complete(result)
     }
 }
