@@ -1,12 +1,14 @@
 package app.valenced.manager.installer.shizuku
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import app.valenced.manager.R
 import app.valenced.manager.domain.manager.InstallManager
 import app.valenced.manager.installer.Installer
 import app.valenced.manager.utils.showToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import moe.shizuku.server.IShizukuService
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import rikka.shizuku.Shizuku
@@ -43,15 +45,20 @@ class ShizukuInstaller(private val context: Context) : Installer, KoinComponent 
     }
 
     private fun executeShellCommand(command: String, input: File? = null): String {
-        @Suppress("DEPRECATION")
-        val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+        // Shizuku.newProcess went private in 13.1.5; this is the public binder call it wraps.
+        val service = IShizukuService.Stub.asInterface(Shizuku.getBinder())
+            ?: error("Shizuku binder has not been received")
+        val process = service.newProcess(arrayOf("sh", "-c", command), null, null)
 
-        process.outputStream.use { stdin -> input?.inputStream()?.use { it.copyTo(stdin) } }
+        ParcelFileDescriptor.AutoCloseOutputStream(process.getOutputStream()).use { stdin ->
+            input?.inputStream()?.use { it.copyTo(stdin) }
+        }
 
-        val errorStr = process.errorStream.bufferedReader().use { it.readText().trim() }
+        val errorStr = ParcelFileDescriptor.AutoCloseInputStream(process.getErrorStream())
+            .bufferedReader().use { it.readText().trim() }
         if(errorStr.isNotBlank()) throw RuntimeException("Failed to execute $command:\n\n$errorStr")
 
-        return process.inputStream.bufferedReader().use { it.readText().trim() }
+        return ParcelFileDescriptor.AutoCloseInputStream(process.getInputStream())
+            .bufferedReader().use { it.readText().trim() }
     }
-
 }

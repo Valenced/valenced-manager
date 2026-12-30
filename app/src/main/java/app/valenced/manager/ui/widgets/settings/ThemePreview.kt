@@ -19,15 +19,15 @@ import app.valenced.manager.R
 import app.valenced.manager.domain.manager.BundleManager
 import app.valenced.manager.domain.manager.PreferenceManager
 import app.valenced.manager.utils.DiscordVersion
-import org.koin.androidx.compose.get
+import org.koin.compose.koinInject
 
 @Composable
 fun ThemePreview(
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier
 ) {
-    val prefs: PreferenceManager = get()
-    val bundleManager: BundleManager = get()
+    val prefs: PreferenceManager = koinInject()
+    val bundleManager: BundleManager = koinInject()
     val light = colorScheme.background.luminance() > 0.5f
     val layerModifier = Modifier.height(300.dp)
     val iconColor = remember(prefs.patchIcon, bundleManager.discordVersion) {

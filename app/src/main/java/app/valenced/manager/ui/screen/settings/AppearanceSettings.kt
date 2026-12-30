@@ -31,14 +31,14 @@ import app.valenced.manager.domain.manager.PreferenceManager
 import app.valenced.manager.ui.components.settings.SettingsSwitch
 import app.valenced.manager.ui.widgets.settings.ThemePicker
 import app.valenced.manager.utils.DimenUtils
-import org.koin.androidx.compose.get
+import org.koin.compose.koinInject
 
 class AppearanceSettings: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     override fun Content() {
-        val prefs: PreferenceManager = get()
+        val prefs: PreferenceManager = koinInject()
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
         Scaffold(

@@ -19,9 +19,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import app.valenced.manager.network.dto.Commit
-import kotlinx.datetime.toJavaInstant
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -75,7 +74,7 @@ fun Commit(
             Text(
                 text = SimpleDateFormat
                     .getDateInstance(SimpleDateFormat.SHORT)
-                    .format(Date.from(commit.info.committer.date.toJavaInstant())),
+                    .format(Date(commit.info.committer.date.toEpochMilliseconds())),
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalContentColor.current.copy(alpha = 0.5f),
                 textAlign = TextAlign.End,

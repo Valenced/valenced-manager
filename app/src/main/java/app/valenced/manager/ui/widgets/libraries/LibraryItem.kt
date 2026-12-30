@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mikepenz.aboutlibraries.entity.Library
-import com.mikepenz.aboutlibraries.util.author
 import app.valenced.manager.R
 import app.valenced.manager.ui.components.Label
 import app.valenced.manager.utils.contentDescription
@@ -38,6 +37,10 @@ fun LibraryItem(
     library: Library
 ) {
     val linkHandler = LocalUriHandler.current
+    // aboutlibraries 15.x dropped the `Library.author` extension; replicate its logic.
+    val author = library.developers.takeIf { it.isNotEmpty() }
+        ?.map { it.name }?.joinToString(", ")
+        ?: library.organization?.name ?: ""
     var licenseSheetOpened by remember {
         mutableStateOf(false)
     }
@@ -95,16 +98,16 @@ fun LibraryItem(
                 )
             }
 
-            if (library.author.isNotBlank()) {
+            if (author.isNotBlank()) {
                 Label(
-                    text = library.author,
+                    text = author,
                     icon = Icons.Outlined.Person,
                     textColor = MaterialTheme.colorScheme.onSurface,
                     borderColor = labelColor,
                     fillColor = labelColor,
                     modifier = Modifier.contentDescription(
                         R.string.cd_library_author,
-                        library.author,
+                        author,
                         merge = true
                     )
                 )

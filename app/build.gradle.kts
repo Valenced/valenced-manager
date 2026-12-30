@@ -16,7 +16,8 @@ val patchesPublicKey = providers.gradleProperty("patchesPublicKey").orNull.orEmp
 
 android {
     namespace = "app.valenced.manager"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "app.valenced.manager"

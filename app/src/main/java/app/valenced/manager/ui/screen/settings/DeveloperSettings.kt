@@ -34,7 +34,7 @@ import app.valenced.manager.ui.components.settings.SettingsButton
 import app.valenced.manager.ui.components.settings.SettingsSwitch
 import app.valenced.manager.ui.components.settings.SettingsTextField
 import app.valenced.manager.utils.DimenUtils
-import org.koin.androidx.compose.get
+import org.koin.compose.koinInject
 import java.io.File
 
 class DeveloperSettings: Screen {
@@ -42,9 +42,9 @@ class DeveloperSettings: Screen {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     override fun Content() {
-        val prefs: PreferenceManager = get()
-        val installManager: InstallManager = get()
-        val paths: PathManager = get()
+        val prefs: PreferenceManager = koinInject()
+        val installManager: InstallManager = koinInject()
+        val paths: PathManager = koinInject()
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
         var moduleLocation by remember {
