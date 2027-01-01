@@ -32,6 +32,7 @@
     <string name="step_dl_lib">Downloading libraries apk</string>
     <string name="step_dl_lang">Downloading language apk</string>
     <string name="step_dl_res">Downloading resources apk</string>
+    <string name="step_dl_asset_packs">Downloading asset packs</string>
     <string name="step_dl_mod">Downloading Valenced</string>
 
     <string name="step_patch">Patching Discord</string>
